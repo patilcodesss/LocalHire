@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Reset password</h1>
+<form method="post" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if step == "email" %}
+  <label>Email <input name="email" type="email" required></label>
+  <button>Send code</button>
+  {% else %}
+  <label>6-digit code <input name="otp" inputmode="numeric" maxlength="6" required></label>
+  <label>New password <input name="password" type="password" minlength="8" required></label>
+  <button>Change password</button>
+  {% endif %}
+</form>
+<a href="{{ url_for('forgot') }}">Send a new code</a>
+{% endblock %}

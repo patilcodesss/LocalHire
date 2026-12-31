@@ -9,6 +9,7 @@ from flask_wtf import CSRFProtect
 from pymongo import MongoClient
 from werkzeug.security import check_password_hash, generate_password_hash
 from ai import draft_job
+from reset import register_reset
 
 load_dotenv()
 app = Flask(__name__)
@@ -140,7 +141,6 @@ def accept(job_id):
 def complete(job_id):
     return change_job(job_id, {"status": "Accepted", "customer_id": session["user_id"]},
                       {"status": "Completed"}, "Job marked as completed.")
-
-
+register_reset(app, db)
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")

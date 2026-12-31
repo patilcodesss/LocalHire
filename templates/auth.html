@@ -16,4 +16,5 @@
 </form>
 {% if mode == "register" %}<a href="{{ url_for('login') }}">Already registered? Log in</a>
 {% else %}<a href="{{ url_for('register') }}">New here? Create an account</a>{% endif %}
+{% if mode == "login" %}<p><a href="{{ url_for('forgot') }}">Forgot password?</a></p>{% endif %}
 {% endblock %}
