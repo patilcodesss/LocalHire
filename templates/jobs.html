@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block content %}
+{% if session.role == "customer" %}
+<h1>Post a job</h1>
+<form method="post" action="{{ url_for('post_job') }}" class="panel">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  
+  <label>Describe it in your own words <textarea id="rough"></textarea></label>
+  <button type="button" id="ai">Write with AI</button>
+
+  <label>Title <input name="title" maxlength="80" required></label>
+  <label>Describe the work <textarea name="description" maxlength="600" required></textarea></label>
+  <label>Category <select name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select></label>
+  <label>Area <input name="area" placeholder="Vashi" required></label>
+  <button>Post job</button>
+</form>
+{% endif %}
+<h1>{{ "Your jobs" if session.role == "customer" else "Available and accepted jobs" }}</h1>
+<form class="filters">
+  <select name="category" aria-label="Category"><option value="">All categories</option>
+    {% for c in categories %}<option {% if request.args.category == c %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+  <input name="area" aria-label="Area" placeholder="Area" value="{{ request.args.area }}">
+  <button>Filter</button>
+</form>
+{% for job in jobs %}
+<article>
+  <h2>{{ job.title }}</h2>
+  <p class="status {{ job.status|lower }}">{{ job.status }}</p>
+  <p>{{ job.description }}</p>
+  <p><b>{{ job.category }}</b> in {{ job.area }}</p>
+  {% set other = people.get(job.worker_id if session.role == "customer" else job.customer_id) %}
+  {% if other and job.status != "Open" %}<p>Contact: {{ other.name }}, {{ other.phone }}</p>{% endif %}
+  {% if session.role == "worker" and job.status == "Open" %}
+  <form method="post" action="{{ url_for('accept', job_id=job._id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Accept job</button></form>
+  {% elif session.role == "customer" and job.status == "Accepted" %}
+  <form method="post" action="{{ url_for('complete', job_id=job._id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button>Mark completed</button></form>
+  {% endif %}
+</article>
+{% else %}
+<p>No jobs here yet. {{ "Post one above." if session.role == "customer" else "Try a different filter or check again later." }}</p>
+{% endfor %}
+<script>
+const button = document.getElementById("ai");
+if (button) button.addEventListener("click", async () => {
+  const form = button.form;
+  const body = new FormData();
+  body.append("rough", document.getElementById("rough").value);
+  button.disabled = true;
+  try {
+    const res = await fetch("/jobs/draft", {
+      method: "POST",
+      headers: {"X-CSRFToken": form.elements.csrf_token.value},
+      body
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    for (const key of ["title", "description", "category"])
+      form.elements[key].value = data[key];
+  } catch (error) {
+    alert(error.message);
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+
+{% endblock %}

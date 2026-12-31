@@ -1,0 +1,6 @@
+flask
+flask-wtf
+pymongo
+python-dotenv
+gunicorn
+google-genai
